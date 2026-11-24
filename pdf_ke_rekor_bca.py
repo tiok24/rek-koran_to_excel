@@ -69,6 +69,7 @@ BULAN = {
 }
 RE_TGL = re.compile(r"^\d{2}/\d{2}$")
 RE_ANGKA = re.compile(r"^\d{1,3}(?:,\d{3})*\.\d{2}$")
+RE_ANGKA_DB = re.compile(r"^(\d{1,3}(?:,\d{3})*\.\d{2})(DB)?$")  # "50,000.00DB" kadang menyatu
 
 
 def angka(teks):
@@ -196,11 +197,16 @@ def parse_halaman(page, hasil):
             hasil["saldo_awal"] = nilai_saldo
             continue
 
-        nominal = [w for w in mutasi if RE_ANGKA.match(w["text"])]
+        nominal = [w for w in mutasi if RE_ANGKA_DB.match(w["text"])]
         if not nominal:
+            # Jangan hilang diam-diam: catat baris bertanggal yang nominalnya tak terbaca.
+            hasil.setdefault("dilewati", []).append(
+                f'{tgl_word["text"]} {jenis_utama} | mutasi={[w["text"] for w in mutasi]}')
             continue
-        is_debit = any(w["text"] == "DB" for w in mutasi)
-        nom = angka(nominal[0]["text"])
+        # "DB" bisa kata terpisah ATAU menempel pada angka ("50,000.00DB")
+        is_debit = (any(w["text"] == "DB" for w in mutasi)
+                    or nominal[0]["text"].endswith("DB"))
+        nom = angka(RE_ANGKA_DB.match(nominal[0]["text"]).group(1))
 
         hasil["transaksi"].append({
             "tgl_raw": tgl_word["text"],
