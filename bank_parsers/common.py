@@ -209,6 +209,8 @@ def validasi_umum(hasil):
     if saldo_awal is not None and not hasil.get("saldo_pokok"):
         berjalan = saldo_awal
         for t in trx:
+            if t.get("saldo_awal_seksi") is not None:   # rekening multi mata uang (OCBC)
+                berjalan = t["saldo_awal_seksi"]
             berjalan += (t["Kredit"] or 0) - (t["Debit"] or 0)
             if t["Saldo"] is not None and abs(berjalan - t["Saldo"]) > TOLERANSI:
                 tak_cocok += 1
@@ -237,3 +239,4 @@ def validasi_umum(hasil):
         "saldo_akhir": rg.get("saldo_akhir", saldo_terakhir),
         "baris_saldo_tak_cocok": tak_cocok,
     }
+
