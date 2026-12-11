@@ -402,13 +402,18 @@ def tulis_excel(template, info, hasil, path_output, bank=BANK):
             jenis, ket1 = pisah_ket_bank(keterangan_bank(t["Jenis Transaksi"], t["jenis_extra"]),
                                          keterangan_lengkap(t["detail"]))
             ket2 = nama_lawan(t["Jenis Transaksi"], t["detail"])
+        # rekening multi mata uang (OCBC): kolom Bank memuat mata uangnya, dan saldo
+        # berjalan dimulai lagi dari saldo awal mata uang itu
+        saldo_seksi = t.get("saldo_awal_seksi")
+        saldo_lalu = f"K{r-1}" if saldo_seksi is None or no == 1 else repr(saldo_seksi)
         nilai = {
-            1: no, 2: bank, 3: t["Tanggal"], 4: jenis,
+            1: no, 2: f"{bank} {t['mata_uang']}" if t.get("mata_uang") else bank,
+            3: t["Tanggal"], 4: jenis,
             5: ket1,
             6: ket2,
             9: t["Kredit"],   # uang masuk  -> kolom Debit
             10: t["Debit"],   # uang keluar -> kolom Kredit
-            11: f"=K{r-1}+I{r}-J{r}",
+            11: f"={saldo_lalu}+I{r}-J{r}",
             12: t["Saldo"],
             13: f"=K{r}-L{r}" if t["Saldo"] is not None else None,
         }
