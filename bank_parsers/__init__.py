@@ -14,11 +14,12 @@ import io
 import pdfplumber
 
 import pdf_ke_rekor_bca as bca
-from . import bca_csv, bni, bri, cimb, csv_parser, danamon, mandiri
+from . import bca_csv, bni, bri, cimb, csv_parser, danamon, mandiri, ocbc
 from .common import nama_file_hasil, validasi_umum  # noqa: F401
 
-PARSER_PDF = {"CIMB": cimb, "DANAMON": danamon, "BRI": bri, "MANDIRI": mandiri, "BNI": bni}
-BANK_PDF = ["BCA", "CIMB", "DANAMON", "BRI", "MANDIRI", "BNI"]
+PARSER_PDF = {"CIMB": cimb, "DANAMON": danamon, "BRI": bri, "MANDIRI": mandiri, "BNI": bni,
+              "OCBC": ocbc}
+BANK_PDF = ["BCA", "CIMB", "DANAMON", "BRI", "MANDIRI", "BNI", "OCBC"]
 
 
 def _ke_stream(sumber):
@@ -48,7 +49,7 @@ def deteksi_bank(sumber):
     """'BCA' | 'CIMB' | 'DANAMON' | 'BRI' | 'MANDIRI' | None. Urutan penting: teks transaksi BRI bisa
     menyebut bank lain (mis. 'DANAMON-BRI'), jadi ciri judul dokumen diperiksa dulu."""
     teks = _teks_halaman_1(sumber)
-    for nama in ("BRI", "CIMB", "DANAMON", "MANDIRI", "BNI"):
+    for nama in ("BRI", "CIMB", "DANAMON", "MANDIRI", "BNI", "OCBC"):
         if PARSER_PDF[nama].cocok(teks):
             return nama
     if _mirip_bca(teks):
