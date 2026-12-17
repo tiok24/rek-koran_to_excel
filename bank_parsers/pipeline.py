@@ -8,7 +8,7 @@ import io
 import pandas as pd
 
 from pdf_ke_rekor_bca import tulis_excel
-from . import bca_csv, csv_parser, nama_file, periksa, proses_pdf_auto
+from . import bca_corp_csv, bca_csv, csv_parser, nama_file, periksa, proses_pdf_auto
 
 
 def _susun(bank, info, hasil, template_bytes, label=None):
@@ -68,10 +68,11 @@ def olah_csv(data: bytes, template_bytes: bytes, pemetaan: dict, opsi: dict):
 
 def csv_bca_terdeteksi(data: bytes) -> bool:
     """True bila CSV berformat KlikBCA Bisnis (rekening koran / mutasi rekening)."""
-    return bca_csv.cocok(data)
+    return bca_csv.cocok(data) or bca_corp_csv.cocok(data)
 
 
 def olah_csv_bca(data: bytes, template_bytes: bytes):
     """CSV KlikBCA Bisnis -> hasil. Tanpa pemetaan kolom: semua info dibaca dari file."""
-    info, hasil = bca_csv.proses_csv(data)
-    return _susun(bca_csv.NAMA, info, hasil, template_bytes, label=bca_csv.LABEL_EXCEL)
+    modul = bca_corp_csv if bca_corp_csv.cocok(data) else bca_csv
+    info, hasil = modul.proses_csv(data)
+    return _susun(modul.NAMA, info, hasil, template_bytes, label=modul.LABEL_EXCEL)
